@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test fixture: a typical "legacy" SAML IdP (RSA-2048 cert valid to 2035, SHA-1 still advertised,
+     HTTP-Redirect SSO). The certificate is self-signed and its private key was discarded. -->
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata"
+                     xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+                     xmlns:alg="urn:oasis:names:tc:SAML:metadata:algsupport"
+                     entityID="https://idp.example.test/saml">
+  <md:Extensions>
+    <alg:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+    <alg:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"/>
+    <alg:SigningMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+    <alg:SigningMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
+  </md:Extensions>
+  <md:IDPSSODescriptor WantAuthnRequestsSigned="true" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIICsDCCAZigAwIBAgICA+kwDQYJKoZIhvcNAQELBQAwGzEZMBcGA1UEAwwQaWRwLmV4YW1wbGUudGVzdDAeFw0yNTAxMDEwMDAwMDBaFw0zNTAxMDEwMDAwMDBaMBsxGTAXBgNVBAMMEGlkcC5leGFtcGxlLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDSFDbSrGEMcnuvs35VCuw9IN/j0YucrTKnw6BPW94UvpdwIy2F3MdBplDzLAcgb049XQTCEqTMur9dzqdmte+DOqupMDJ+FqGiV/r4G7JzaBqdGhHfAUS4vZgxYmABVZT29w3V5Ulgr6MhrwNFjoOB9Hibk8qci+DOjGfxmoBCkuWuV/bofDAtuGXD+V574GJH2zxqNGGupvl7yedqqaIzatiRq9EUumcF0L1AvnsN/EpwtmuDLmFCP1a85LKzWN4eYjLYwEbcnY9Y9OCDEAUkGch2YCFyOqTSNjmie+zsGNMtz7jZjZe0+AJVYbHrLC/J/XW2GpXA7MlNKJTtqoVlAgMBAAEwDQYJKoZIhvcNAQELBQADggEBALe6A1uXQwcHJMBB3VS8CBVw9EdxabU9FaIEL+lBEEdx9xdyWIZXeEXW4KAaiB5j9LATdTzUMoN/9dRmJLkVGnniX/SVAa7x0y1TTW0wEPcNAyljolEku0ea0VUmxjSFDSUcFhMjAOuL0oV+oYYrg2B2CxaC5N6hvMheDua6Wh8wCuZCQ8B99kK9bqaYOtQF3MtcC3+9NUQefN8H7fasVw0cmZ/0RCaNUS2eo4JqS6w4czHFfEOvdS35RAuCNkEOI8E0G5xY2NZULnLIVejO2CYAn9ScxV4LRemV3WXInNjyZgDVjp8vsJs8Yu/KzO27ODA/NF04xj6NWx8BMaJOb6g=</ds:X509Certificate></ds:X509Data></ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.test/saml/sso/redirect"/>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.example.test/saml/sso/post"/>
+  </md:IDPSSODescriptor>
+</md:EntityDescriptor>

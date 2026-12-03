@@ -1,0 +1,26 @@
+# pqscan configuration. Copy to pqscan.yml and edit.
+project: acme-saas
+profile: baseline        # baseline (EO 14412 / OMB M-26-15 / NIST IR 8547) | cnsa2 (NSS flow-down)
+fail_on: high            # fail the build on failed checks at or above this severity (or "never")
+out: pqscan-evidence
+
+targets:
+  tls:                   # host[:port]; every endpoint on the login path (IdP, API gateway, app)
+    - login.acme.example
+    - api.acme.example:443
+  oidc:                  # issuer URLs (or direct discovery URLs)
+    - https://login.acme.example/realms/acme
+  saml:                  # metadata URLs or files
+    - https://login.acme.example/realms/acme/protocol/saml/descriptor
+  relying_parties:       # staging APIs/apps configured to trust the lab IdP below
+    - url: https://staging-api.acme.example/me
+      audience: pqscan
+      placement: bearer  # or cookie:<name>
+
+# Lab IdP used for relying-party tests. The RP must trust this issuer/JWKS.
+# Keep keys_dir stable (e.g. CI cache/secret) so the RP's configured JWKS stays valid.
+lab_idp:
+  issuer: http://127.0.0.1:9400
+  listen: 127.0.0.1
+  port: 9400
+  keys_dir: lab-keys

@@ -1,0 +1,428 @@
+{
+  "profile": "baseline",
+  "fail_on": "high",
+  "gate_failed": true,
+  "summary": {
+    "fail": 10,
+    "warn": 3,
+    "pass": 18,
+    "error": 0,
+    "info": 0,
+    "by_severity": {
+      "high": 2,
+      "medium": 4,
+      "low": 4
+    }
+  },
+  "findings": [
+    {
+      "rule_id": "PQS-SAML-001",
+      "title": "No SHA-1 / weak XML signature algorithms",
+      "severity": "high",
+      "status": "fail",
+      "target": "tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]",
+      "detail": "weak algorithms: RSA-SHA1, SHA-1",
+      "refs": [
+        "NIST SP 800-131A",
+        "SAML V2.0 Metadata Profile for Algorithm Support"
+      ],
+      "remediation": "Sign with RSA-SHA256 or stronger now; remove SHA-1 from signing/digest methods."
+    },
+    {
+      "rule_id": "PQS-TLS-004",
+      "title": "Post-quantum (hybrid or pure ML-KEM) key exchange is negotiable",
+      "severity": "high",
+      "status": "fail",
+      "target": "127.0.0.1:8444",
+      "detail": "only classical groups negotiated (x25519, secp256r1); traffic is exposed to harvest-now-decrypt-later",
+      "refs": [
+        "EO 14412 (PQC key establishment by 2030-12-31)",
+        "OMB M-26-15",
+        "NSA CSA PP-26-4956 Action 2 / RFC 10024 (hybrid)",
+        "FIPS 203"
+      ],
+      "remediation": "Enable X25519MLKEM768 (OpenSSL >= 3.5, BoringSSL, Go >= 1.24, NGINX/Envoy builds on those) ahead of classical groups."
+    },
+    {
+      "rule_id": "PQS-CERT-003",
+      "title": "No quantum-vulnerable certificate is valid beyond 2030-12-31",
+      "severity": "medium",
+      "status": "fail",
+      "target": "127.0.0.1:8443",
+      "detail": "leaf 'CN=localhost' expires 2036-11-30",
+      "refs": [
+        "NIST IR 8547 (RSA/ECC deprecated after 2030, disallowed after 2035)",
+        "CNSSP 15 (2030-12-31 phase-out)"
+      ],
+      "remediation": "Shorten validity or reissue with PQ algorithms before 2031."
+    },
+    {
+      "rule_id": "PQS-CERT-003",
+      "title": "No quantum-vulnerable certificate is valid beyond 2030-12-31",
+      "severity": "medium",
+      "status": "fail",
+      "target": "127.0.0.1:8444",
+      "detail": "leaf 'CN=localhost' expires 2036-11-30",
+      "refs": [
+        "NIST IR 8547 (RSA/ECC deprecated after 2030, disallowed after 2035)",
+        "CNSSP 15 (2030-12-31 phase-out)"
+      ],
+      "remediation": "Shorten validity or reissue with PQ algorithms before 2031."
+    },
+    {
+      "rule_id": "PQS-RP-001",
+      "title": "Relying party accepts ML-DSA-signed tokens",
+      "severity": "medium",
+      "status": "fail",
+      "target": "http://127.0.0.1:9500/api/me",
+      "detail": "accepted: none; not accepted: {'ML-DSA-44': 'rejected', 'ML-DSA-65': 'rejected', 'ML-DSA-87': 'rejected'}",
+      "refs": [
+        "RFC 9964",
+        "NSA CSA PP-26-4956 Action 5 (vendor updates)",
+        "NIST IR 8587"
+      ],
+      "remediation": "Upgrade the JOSE library / gateway to one that verifies AKP/ML-DSA keys (and add the algs to the allow-list)."
+    },
+    {
+      "rule_id": "PQS-SAML-005",
+      "title": "SAML signing certificates are classically sound and expire by 2030-12-31",
+      "severity": "medium",
+      "status": "fail",
+      "target": "tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]",
+      "detail": "metadata 'CN=idp.example.test' expires 2035-01-01",
+      "refs": [
+        "NIST IR 8547",
+        "NIST SP 800-131A"
+      ],
+      "remediation": "Rotate signing certificates; avoid long-lived RSA/ECC signing certs past 2030."
+    },
+    {
+      "rule_id": "PQS-CERT-002",
+      "title": "Certificate keys and signatures are post-quantum",
+      "severity": "low",
+      "status": "fail",
+      "target": "127.0.0.1:8443",
+      "detail": "quantum-vulnerable: leaf EC-secp256r1/ecdsa-with-SHA256",
+      "refs": [
+        "NSA CSA PP-26-4956 Actions 3-4 (PQ CAs, reissue certificates)",
+        "RFC 9881 (ML-DSA in X.509)",
+        "EO 14412 (PQC signatures by 2031-12-31)"
+      ],
+      "remediation": "Plan reissue from a PQ (ML-DSA) or composite CA. Public WebPKI PQ certificates are not yet broadly available; track as a roadmap item."
+    },
+    {
+      "rule_id": "PQS-CERT-002",
+      "title": "Certificate keys and signatures are post-quantum",
+      "severity": "low",
+      "status": "fail",
+      "target": "127.0.0.1:8444",
+      "detail": "quantum-vulnerable: leaf EC-secp256r1/ecdsa-with-SHA256",
+      "refs": [
+        "NSA CSA PP-26-4956 Actions 3-4 (PQ CAs, reissue certificates)",
+        "RFC 9881 (ML-DSA in X.509)",
+        "EO 14412 (PQC signatures by 2031-12-31)"
+      ],
+      "remediation": "Plan reissue from a PQ (ML-DSA) or composite CA. Public WebPKI PQ certificates are not yet broadly available; track as a roadmap item."
+    },
+    {
+      "rule_id": "PQS-SAML-002",
+      "title": "SAML signing uses a post-quantum algorithm",
+      "severity": "low",
+      "status": "fail",
+      "target": "tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]",
+      "detail": "no PQ signing (declared: RSA-SHA256, RSA-SHA1)",
+      "refs": [
+        "EO 14412 (PQC signatures by 2031-12-31)",
+        "NIST IR 8587 (SAML may lag)",
+        "draft ML-DSA XML Signature URIs (individual draft)"
+      ],
+      "remediation": "Track IdP vendor roadmap; SAML PQ URIs are not standardised yet. Consider migrating critical SSO to OIDC with RFC 9964."
+    },
+    {
+      "rule_id": "PQS-TLS-003",
+      "title": "TLS 1.2 is disabled",
+      "severity": "low",
+      "status": "fail",
+      "target": "127.0.0.1:8444",
+      "detail": "TLS 1.2 still accepted",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 2 (move off TLS 1.2)",
+        "NSA CSA PP-26-4956 Action 5 (exclusively use approved profile)"
+      ],
+      "remediation": "Once clients are confirmed TLS 1.3-capable, disable TLS 1.2 (it cannot carry PQ key exchange)."
+    },
+    {
+      "rule_id": "PQS-RP-002",
+      "title": "Relying-party path has header headroom for ML-DSA-87 tokens",
+      "severity": "high",
+      "status": "warn",
+      "target": "http://127.0.0.1:9500/api/me",
+      "detail": "limit ~8124-8213 bytes (size-limit (HTTP 431)) is within 1 KiB of the ~7905 bytes ML-DSA-87 needs; larger claim sets will break",
+      "refs": [
+        "NIST IR 8587 (token size, gateways)",
+        "FIPS 204 Table 2"
+      ],
+      "remediation": "Raise header limits on every hop (CDN, WAF, LB, ingress, app server) to at least 16 KiB."
+    },
+    {
+      "rule_id": "PQS-SAML-004",
+      "title": "ML-DSA-signed HTTP-Redirect AuthnRequests fit URL limits",
+      "severity": "medium",
+      "status": "warn",
+      "target": "tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]",
+      "detail": "est. signed Redirect URL: RS256=1213B, ML-DSA-65=5535B, ML-DSA-87=7405B (limits: 2048B conservative, 8192B typical server)",
+      "refs": [
+        "SAML 2.0 Bindings \u00a73.4.4.1",
+        "FIPS 204 Table 2"
+      ],
+      "remediation": "Prefer HTTP-POST binding for signed requests; ML-DSA signatures make Redirect URLs several KB long."
+    },
+    {
+      "rule_id": "PQS-OIDC-006",
+      "title": "ML-DSA ID tokens fit common transport limits",
+      "severity": "low",
+      "status": "warn",
+      "target": "http://127.0.0.1:9400",
+      "detail": "est. JWT bytes: RS256=1517, ES256=1261, ML-DSA-44=4407, ML-DSA-65=5592, ML-DSA-87=7350; exceeds 4096-byte cookie limit: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+      "refs": [
+        "NIST IR 8587 (token size, gateways)",
+        "FIPS 204 Table 2 (signature sizes)"
+      ],
+      "remediation": "Do not store raw ID tokens in cookies; use server-side sessions or chunked cookies; raise proxy header limits."
+    },
+    {
+      "rule_id": "PQS-CERT-001",
+      "title": "Certificate chain has no classically weak algorithms (SHA-1, RSA < 2048)",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8443",
+      "detail": "no weak algorithms in chain",
+      "refs": [
+        "NIST SP 800-131A",
+        "NIST IR 8547"
+      ],
+      "remediation": "Reissue with RSA >= 2048 / ECDSA P-256+ and SHA-256+ signatures."
+    },
+    {
+      "rule_id": "PQS-CERT-001",
+      "title": "Certificate chain has no classically weak algorithms (SHA-1, RSA < 2048)",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8444",
+      "detail": "no weak algorithms in chain",
+      "refs": [
+        "NIST SP 800-131A",
+        "NIST IR 8547"
+      ],
+      "remediation": "Reissue with RSA >= 2048 / ECDSA P-256+ and SHA-256+ signatures."
+    },
+    {
+      "rule_id": "PQS-OIDC-001",
+      "title": "No unsigned or classically weak JOSE algorithms advertised",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9400",
+      "detail": "no weak JOSE algorithms advertised",
+      "refs": [
+        "RFC 8725 (JWT BCP)",
+        "OpenID Connect Discovery 1.0"
+      ],
+      "remediation": "Remove \"none\" and weak algorithms from *_alg_values_supported."
+    },
+    {
+      "rule_id": "PQS-OIDC-002",
+      "title": "JWKS does not publish symmetric or weak keys",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9400",
+      "detail": "5 key(s), none weak",
+      "refs": [
+        "RFC 7517",
+        "NIST SP 800-131A"
+      ],
+      "remediation": "Never publish oct keys; rotate RSA keys below 2048 bits."
+    },
+    {
+      "rule_id": "PQS-OIDC-003",
+      "title": "IdP advertises ML-DSA ID-token signing (RFC 9964)",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9400",
+      "detail": "PQ ID-token algs: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+      "refs": [
+        "RFC 9964 (ML-DSA for JOSE/COSE)",
+        "EO 14412 (PQC signatures by 2031-12-31)",
+        "NIST IR 8587 (identity protocols)"
+      ],
+      "remediation": "Enable ML-DSA token signing (e.g. authentik >= 2026.11) and list it in id_token_signing_alg_values_supported."
+    },
+    {
+      "rule_id": "PQS-OIDC-004",
+      "title": "JWKS publishes an ML-DSA (kty AKP) verification key",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9400",
+      "detail": "ML-DSA keys: pqscan-ml-dsa-44 (ML-DSA-44), pqscan-ml-dsa-65 (ML-DSA-65), pqscan-ml-dsa-87 (ML-DSA-87)",
+      "refs": [
+        "RFC 9964 (AKP key type)",
+        "NSA CSA PP-26-4956 Action 4 (re-sign)"
+      ],
+      "remediation": "Publish the ML-DSA public key alongside classical keys so relying parties can pre-fetch it before cut-over."
+    },
+    {
+      "rule_id": "PQS-RP-001",
+      "title": "Relying party accepts ML-DSA-signed tokens",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9501/api/me",
+      "detail": "accepted: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+      "refs": [
+        "RFC 9964",
+        "NSA CSA PP-26-4956 Action 5 (vendor updates)",
+        "NIST IR 8587"
+      ],
+      "remediation": "Upgrade the JOSE library / gateway to one that verifies AKP/ML-DSA keys (and add the algs to the allow-list)."
+    },
+    {
+      "rule_id": "PQS-RP-002",
+      "title": "Relying-party path has header headroom for ML-DSA-87 tokens",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9501/api/me",
+      "detail": "limit ~16317-16405 bytes (size-limit (HTTP 431)), above the ~7905 bytes ML-DSA-87 needs",
+      "refs": [
+        "NIST IR 8587 (token size, gateways)",
+        "FIPS 204 Table 2"
+      ],
+      "remediation": "Raise header limits on every hop (CDN, WAF, LB, ingress, app server) to at least 16 KiB."
+    },
+    {
+      "rule_id": "PQS-RP-003",
+      "title": "Relying party fails closed (no 5xx / dropped connections) on unknown algorithms",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9500/api/me",
+      "detail": "unsupported algorithms rejected cleanly",
+      "refs": [
+        "RFC 8725 \u00a73.1 (algorithm verification)"
+      ],
+      "remediation": "Handle unsupported alg/kty as an authentication failure (401), not an exception."
+    },
+    {
+      "rule_id": "PQS-RP-003",
+      "title": "Relying party fails closed (no 5xx / dropped connections) on unknown algorithms",
+      "severity": "info",
+      "status": "pass",
+      "target": "http://127.0.0.1:9501/api/me",
+      "detail": "unsupported algorithms rejected cleanly",
+      "refs": [
+        "RFC 8725 \u00a73.1 (algorithm verification)"
+      ],
+      "remediation": "Handle unsupported alg/kty as an authentication failure (401), not an exception."
+    },
+    {
+      "rule_id": "PQS-SAML-003",
+      "title": "SAML metadata declares supported signing algorithms",
+      "severity": "info",
+      "status": "pass",
+      "target": "tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]",
+      "detail": "declares: RSA-SHA256, RSA-SHA1",
+      "refs": [
+        "SAML V2.0 Metadata Profile for Algorithm Support (alg:SigningMethod)"
+      ],
+      "remediation": "Publish md:Extensions/alg:SigningMethod so partners can negotiate algorithms (crypto agility)."
+    },
+    {
+      "rule_id": "PQS-TLS-001",
+      "title": "TLS 1.3 is supported",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8443",
+      "detail": "TLS 1.3 negotiated",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 2 (TLS 1.3 with PQ settings)",
+        "OMB M-26-15 (TLS 1.3)"
+      ],
+      "remediation": "Enable TLS 1.3 on the server / load balancer; PQ key exchange only exists in TLS 1.3."
+    },
+    {
+      "rule_id": "PQS-TLS-001",
+      "title": "TLS 1.3 is supported",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8444",
+      "detail": "TLS 1.3 negotiated",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 2 (TLS 1.3 with PQ settings)",
+        "OMB M-26-15 (TLS 1.3)"
+      ],
+      "remediation": "Enable TLS 1.3 on the server / load balancer; PQ key exchange only exists in TLS 1.3."
+    },
+    {
+      "rule_id": "PQS-TLS-002",
+      "title": "TLS 1.0 / 1.1 are disabled",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8443",
+      "detail": "TLS 1.0/1.1 refused",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 2",
+        "RFC 8996 (deprecates TLS 1.0/1.1)"
+      ],
+      "remediation": "Remove TLSv1 and TLSv1.1 from the enabled protocol list."
+    },
+    {
+      "rule_id": "PQS-TLS-002",
+      "title": "TLS 1.0 / 1.1 are disabled",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8444",
+      "detail": "TLS 1.0/1.1 refused",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 2",
+        "RFC 8996 (deprecates TLS 1.0/1.1)"
+      ],
+      "remediation": "Remove TLSv1 and TLSv1.1 from the enabled protocol list."
+    },
+    {
+      "rule_id": "PQS-TLS-003",
+      "title": "TLS 1.2 is disabled",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8443",
+      "detail": "TLS 1.2 refused",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 2 (move off TLS 1.2)",
+        "NSA CSA PP-26-4956 Action 5 (exclusively use approved profile)"
+      ],
+      "remediation": "Once clients are confirmed TLS 1.3-capable, disable TLS 1.2 (it cannot carry PQ key exchange)."
+    },
+    {
+      "rule_id": "PQS-TLS-004",
+      "title": "Post-quantum (hybrid or pure ML-KEM) key exchange is negotiable",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8443",
+      "detail": "PQ groups negotiated: X25519MLKEM768",
+      "refs": [
+        "EO 14412 (PQC key establishment by 2030-12-31)",
+        "OMB M-26-15",
+        "NSA CSA PP-26-4956 Action 2 / RFC 10024 (hybrid)",
+        "FIPS 203"
+      ],
+      "remediation": "Enable X25519MLKEM768 (OpenSSL >= 3.5, BoringSSL, Go >= 1.24, NGINX/Envoy builds on those) ahead of classical groups."
+    },
+    {
+      "rule_id": "PQS-TLS-006",
+      "title": "Server prefers PQ key exchange when the client offers both",
+      "severity": "info",
+      "status": "pass",
+      "target": "127.0.0.1:8443",
+      "detail": "offered X25519MLKEM768 + x25519; server selected X25519MLKEM768",
+      "refs": [
+        "NSA CSA PP-26-4956 Action 5 (configure to use the approved profile)"
+      ],
+      "remediation": "Order PQ/hybrid groups first in the server's group preference list."
+    }
+  ]
+}

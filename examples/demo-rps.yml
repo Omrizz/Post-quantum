@@ -1,0 +1,6 @@
+# Used by examples/demo.sh: the lab IdP is already running on :9400, so don't start another.
+lab_idp: {port: 9400, keys_dir: lab-keys, serve: false}
+targets:
+  relying_parties:
+    - {url: "http://127.0.0.1:9500/api/me", audience: pqscan}   # legacy: RS256/ES256 only, 8 KiB headers
+    - {url: "http://127.0.0.1:9501/api/me", audience: pqscan}   # PQ-ready: ML-DSA accepted, 16 KiB headers

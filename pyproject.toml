@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqscan"
+version = "0.1.0"
+description = "Post-quantum readiness scanner for identity (OIDC/JWT/SAML) and TLS, with CBOM and CI gating"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["cryptography>=47", "PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+pqscan = "pqscan.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pqscan*"]
+
+[tool.setuptools.package-data]
+"pqscan.rules" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

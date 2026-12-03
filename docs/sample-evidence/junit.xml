@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="pqscan">
+  <testsuite name="pqscan.SAML" tests="5" failures="3" errors="0">
+    <testcase classname="pqscan.SAML.PQS-SAML-001" name="PQS-SAML-001 No SHA-1 / weak XML signature algorithms [tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]]">
+      <failure message="[high] weak algorithms: RSA-SHA1, SHA-1" type="high">weak algorithms: RSA-SHA1, SHA-1
+
+Remediation: Sign with RSA-SHA256 or stronger now; remove SHA-1 from signing/digest methods.
+Refs: NIST SP 800-131A; SAML V2.0 Metadata Profile for Algorithm Support</failure>
+    </testcase>
+    <testcase classname="pqscan.SAML.PQS-SAML-005" name="PQS-SAML-005 SAML signing certificates are classically sound and expire by 2030-12-31 [tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]]">
+      <failure message="[medium] metadata 'CN=idp.example.test' expires 2035-01-01" type="medium">metadata 'CN=idp.example.test' expires 2035-01-01
+
+Remediation: Rotate signing certificates; avoid long-lived RSA/ECC signing certs past 2030.
+Refs: NIST IR 8547; NIST SP 800-131A</failure>
+    </testcase>
+    <testcase classname="pqscan.SAML.PQS-SAML-002" name="PQS-SAML-002 SAML signing uses a post-quantum algorithm [tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]]">
+      <failure message="[low] no PQ signing (declared: RSA-SHA256, RSA-SHA1)" type="low">no PQ signing (declared: RSA-SHA256, RSA-SHA1)
+
+Remediation: Track IdP vendor roadmap; SAML PQ URIs are not standardised yet. Consider migrating critical SSO to OIDC with RFC 9964.
+Refs: EO 14412 (PQC signatures by 2031-12-31); NIST IR 8587 (SAML may lag); draft ML-DSA XML Signature URIs (individual draft)</failure>
+    </testcase>
+    <testcase classname="pqscan.SAML.PQS-SAML-004" name="PQS-SAML-004 ML-DSA-signed HTTP-Redirect AuthnRequests fit URL limits [tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]]">
+      <system-out>WARN: est. signed Redirect URL: RS256=1213B, ML-DSA-65=5535B, ML-DSA-87=7405B (limits: 2048B conservative, 8192B typical server)</system-out>
+    </testcase>
+    <testcase classname="pqscan.SAML.PQS-SAML-003" name="PQS-SAML-003 SAML metadata declares supported signing algorithms [tests/fixtures/saml-idp-legacy.xml [https://idp.example.test/saml]]" />
+  </testsuite>
+  <testsuite name="pqscan.TLS" tests="9" failures="2" errors="0">
+    <testcase classname="pqscan.TLS.PQS-TLS-004" name="PQS-TLS-004 Post-quantum (hybrid or pure ML-KEM) key exchange is negotiable [127.0.0.1:8444]">
+      <failure message="[high] only classical groups negotiated (x25519, secp256r1); traffic is exposed to harvest-now-decrypt-later" type="high">only classical groups negotiated (x25519, secp256r1); traffic is exposed to harvest-now-decrypt-later
+
+Remediation: Enable X25519MLKEM768 (OpenSSL &gt;= 3.5, BoringSSL, Go &gt;= 1.24, NGINX/Envoy builds on those) ahead of classical groups.
+Refs: EO 14412 (PQC key establishment by 2030-12-31); OMB M-26-15; NSA CSA PP-26-4956 Action 2 / RFC 10024 (hybrid); FIPS 203</failure>
+    </testcase>
+    <testcase classname="pqscan.TLS.PQS-TLS-003" name="PQS-TLS-003 TLS 1.2 is disabled [127.0.0.1:8444]">
+      <failure message="[low] TLS 1.2 still accepted" type="low">TLS 1.2 still accepted
+
+Remediation: Once clients are confirmed TLS 1.3-capable, disable TLS 1.2 (it cannot carry PQ key exchange).
+Refs: NSA CSA PP-26-4956 Action 2 (move off TLS 1.2); NSA CSA PP-26-4956 Action 5 (exclusively use approved profile)</failure>
+    </testcase>
+    <testcase classname="pqscan.TLS.PQS-TLS-001" name="PQS-TLS-001 TLS 1.3 is supported [127.0.0.1:8443]" />
+    <testcase classname="pqscan.TLS.PQS-TLS-001" name="PQS-TLS-001 TLS 1.3 is supported [127.0.0.1:8444]" />
+    <testcase classname="pqscan.TLS.PQS-TLS-002" name="PQS-TLS-002 TLS 1.0 / 1.1 are disabled [127.0.0.1:8443]" />
+    <testcase classname="pqscan.TLS.PQS-TLS-002" name="PQS-TLS-002 TLS 1.0 / 1.1 are disabled [127.0.0.1:8444]" />
+    <testcase classname="pqscan.TLS.PQS-TLS-003" name="PQS-TLS-003 TLS 1.2 is disabled [127.0.0.1:8443]" />
+    <testcase classname="pqscan.TLS.PQS-TLS-004" name="PQS-TLS-004 Post-quantum (hybrid or pure ML-KEM) key exchange is negotiable [127.0.0.1:8443]" />
+    <testcase classname="pqscan.TLS.PQS-TLS-006" name="PQS-TLS-006 Server prefers PQ key exchange when the client offers both [127.0.0.1:8443]" />
+  </testsuite>
+  <testsuite name="pqscan.CERT" tests="6" failures="4" errors="0">
+    <testcase classname="pqscan.CERT.PQS-CERT-003" name="PQS-CERT-003 No quantum-vulnerable certificate is valid beyond 2030-12-31 [127.0.0.1:8443]">
+      <failure message="[medium] leaf 'CN=localhost' expires 2036-11-30" type="medium">leaf 'CN=localhost' expires 2036-11-30
+
+Remediation: Shorten validity or reissue with PQ algorithms before 2031.
+Refs: NIST IR 8547 (RSA/ECC deprecated after 2030, disallowed after 2035); CNSSP 15 (2030-12-31 phase-out)</failure>
+    </testcase>
+    <testcase classname="pqscan.CERT.PQS-CERT-003" name="PQS-CERT-003 No quantum-vulnerable certificate is valid beyond 2030-12-31 [127.0.0.1:8444]">
+      <failure message="[medium] leaf 'CN=localhost' expires 2036-11-30" type="medium">leaf 'CN=localhost' expires 2036-11-30
+
+Remediation: Shorten validity or reissue with PQ algorithms before 2031.
+Refs: NIST IR 8547 (RSA/ECC deprecated after 2030, disallowed after 2035); CNSSP 15 (2030-12-31 phase-out)</failure>
+    </testcase>
+    <testcase classname="pqscan.CERT.PQS-CERT-002" name="PQS-CERT-002 Certificate keys and signatures are post-quantum [127.0.0.1:8443]">
+      <failure message="[low] quantum-vulnerable: leaf EC-secp256r1/ecdsa-with-SHA256" type="low">quantum-vulnerable: leaf EC-secp256r1/ecdsa-with-SHA256
+
+Remediation: Plan reissue from a PQ (ML-DSA) or composite CA. Public WebPKI PQ certificates are not yet broadly available; track as a roadmap item.
+Refs: NSA CSA PP-26-4956 Actions 3-4 (PQ CAs, reissue certificates); RFC 9881 (ML-DSA in X.509); EO 14412 (PQC signatures by 2031-12-31)</failure>
+    </testcase>
+    <testcase classname="pqscan.CERT.PQS-CERT-002" name="PQS-CERT-002 Certificate keys and signatures are post-quantum [127.0.0.1:8444]">
+      <failure message="[low] quantum-vulnerable: leaf EC-secp256r1/ecdsa-with-SHA256" type="low">quantum-vulnerable: leaf EC-secp256r1/ecdsa-with-SHA256
+
+Remediation: Plan reissue from a PQ (ML-DSA) or composite CA. Public WebPKI PQ certificates are not yet broadly available; track as a roadmap item.
+Refs: NSA CSA PP-26-4956 Actions 3-4 (PQ CAs, reissue certificates); RFC 9881 (ML-DSA in X.509); EO 14412 (PQC signatures by 2031-12-31)</failure>
+    </testcase>
+    <testcase classname="pqscan.CERT.PQS-CERT-001" name="PQS-CERT-001 Certificate chain has no classically weak algorithms (SHA-1, RSA &lt; 2048) [127.0.0.1:8443]" />
+    <testcase classname="pqscan.CERT.PQS-CERT-001" name="PQS-CERT-001 Certificate chain has no classically weak algorithms (SHA-1, RSA &lt; 2048) [127.0.0.1:8444]" />
+  </testsuite>
+  <testsuite name="pqscan.RP" tests="6" failures="1" errors="0">
+    <testcase classname="pqscan.RP.PQS-RP-001" name="PQS-RP-001 Relying party accepts ML-DSA-signed tokens [http://127.0.0.1:9500/api/me]">
+      <failure message="[medium] accepted: none; not accepted: {'ML-DSA-44': 'rejected', 'ML-DSA-65': 'rejected', 'ML-DSA-87': 'rejected'}" type="medium">accepted: none; not accepted: {'ML-DSA-44': 'rejected', 'ML-DSA-65': 'rejected', 'ML-DSA-87': 'rejected'}
+
+Remediation: Upgrade the JOSE library / gateway to one that verifies AKP/ML-DSA keys (and add the algs to the allow-list).
+Refs: RFC 9964; NSA CSA PP-26-4956 Action 5 (vendor updates); NIST IR 8587</failure>
+    </testcase>
+    <testcase classname="pqscan.RP.PQS-RP-002" name="PQS-RP-002 Relying-party path has header headroom for ML-DSA-87 tokens [http://127.0.0.1:9500/api/me]">
+      <system-out>WARN: limit ~8124-8213 bytes (size-limit (HTTP 431)) is within 1 KiB of the ~7905 bytes ML-DSA-87 needs; larger claim sets will break</system-out>
+    </testcase>
+    <testcase classname="pqscan.RP.PQS-RP-001" name="PQS-RP-001 Relying party accepts ML-DSA-signed tokens [http://127.0.0.1:9501/api/me]" />
+    <testcase classname="pqscan.RP.PQS-RP-002" name="PQS-RP-002 Relying-party path has header headroom for ML-DSA-87 tokens [http://127.0.0.1:9501/api/me]" />
+    <testcase classname="pqscan.RP.PQS-RP-003" name="PQS-RP-003 Relying party fails closed (no 5xx / dropped connections) on unknown algorithms [http://127.0.0.1:9500/api/me]" />
+    <testcase classname="pqscan.RP.PQS-RP-003" name="PQS-RP-003 Relying party fails closed (no 5xx / dropped connections) on unknown algorithms [http://127.0.0.1:9501/api/me]" />
+  </testsuite>
+  <testsuite name="pqscan.OIDC" tests="5" failures="0" errors="0">
+    <testcase classname="pqscan.OIDC.PQS-OIDC-006" name="PQS-OIDC-006 ML-DSA ID tokens fit common transport limits [http://127.0.0.1:9400]">
+      <system-out>WARN: est. JWT bytes: RS256=1517, ES256=1261, ML-DSA-44=4407, ML-DSA-65=5592, ML-DSA-87=7350; exceeds 4096-byte cookie limit: ML-DSA-44, ML-DSA-65, ML-DSA-87</system-out>
+    </testcase>
+    <testcase classname="pqscan.OIDC.PQS-OIDC-001" name="PQS-OIDC-001 No unsigned or classically weak JOSE algorithms advertised [http://127.0.0.1:9400]" />
+    <testcase classname="pqscan.OIDC.PQS-OIDC-002" name="PQS-OIDC-002 JWKS does not publish symmetric or weak keys [http://127.0.0.1:9400]" />
+    <testcase classname="pqscan.OIDC.PQS-OIDC-003" name="PQS-OIDC-003 IdP advertises ML-DSA ID-token signing (RFC 9964) [http://127.0.0.1:9400]" />
+    <testcase classname="pqscan.OIDC.PQS-OIDC-004" name="PQS-OIDC-004 JWKS publishes an ML-DSA (kty AKP) verification key [http://127.0.0.1:9400]" />
+  </testsuite>
+</testsuites>

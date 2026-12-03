@@ -1,0 +1,863 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:cf0d6278-4f9c-4aa3-839c-cc6a4c3ecb71",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T12:26:49+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqscan",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "pqscan-target"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519",
+      "name": "x25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "parameterSetIdentifier": "X25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ECDH"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "parameterSetIdentifier": "768",
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "hybrid"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ECDH+ML-KEM"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8443"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-with-sha256",
+      "name": "ecdsa-with-SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ec-secp256r1",
+      "name": "EC-secp256r1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "secp256r1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "EC"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/0d0d134c126cb3e1",
+      "name": "CN=localhost",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=localhost",
+          "issuerName": "CN=localhost",
+          "notValidBefore": "2026-12-03T12:19:25+00:00",
+          "notValidAfter": "2036-11-30T12:19:25+00:00",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-with-sha256",
+          "subjectPublicKeyRef": "crypto/algorithm/ec-secp256r1",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:position",
+          "value": "leaf"
+        },
+        {
+          "name": "pqscan:sha256",
+          "value": "0d0d134c126cb3e18e93fcbb787414016145218f62ec0290862c7703bff65965"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8443"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.3@127.0.0.1-8443",
+      "name": "TLS 1.3 @ 127.0.0.1:8443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/x25519",
+            "crypto/algorithm/x25519mlkem768",
+            "crypto/certificate/0d0d134c126cb3e1"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8443"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/secp256r1",
+      "name": "secp256r1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ECDH"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/e1e644109ec66a54",
+      "name": "CN=localhost",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=localhost",
+          "issuerName": "CN=localhost",
+          "notValidBefore": "2026-12-03T12:19:25+00:00",
+          "notValidAfter": "2036-11-30T12:19:25+00:00",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-with-sha256",
+          "subjectPublicKeyRef": "crypto/algorithm/ec-secp256r1",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:position",
+          "value": "leaf"
+        },
+        {
+          "name": "pqscan:sha256",
+          "value": "e1e644109ec66a54a8a686ffecb4d908ea69184dea4a7bf4c156b97e9c67e234"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.3@127.0.0.1-8444",
+      "name": "TLS 1.3 @ 127.0.0.1:8444",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/x25519",
+            "crypto/algorithm/secp256r1",
+            "crypto/certificate/e1e644109ec66a54"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls-1.2@127.0.0.1-8444",
+      "name": "TLS 1.2 @ 127.0.0.1:8444",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "crypto/certificate/e1e644109ec66a54"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:occurrence",
+          "value": "127.0.0.1:8444"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rs256",
+      "name": "RS256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "PKCS1v1.5/SHA-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "RSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/es256",
+      "name": "ES256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-44",
+      "name": "ML-DSA-44",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "44",
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.3.17"
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "pqc"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-65",
+      "name": "ML-DSA-65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "65",
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "pqc"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-87",
+      "name": "ML-DSA-87",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "87",
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.3.19"
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "pqc"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "true"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/oidc-provider/http-127.0.0.1-9400",
+      "name": "OIDC provider http://127.0.0.1:9400",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "oidc-provider"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:occurrence",
+          "value": "http://127.0.0.1:9400"
+        },
+        {
+          "name": "pqscan:issuer",
+          "value": "http://127.0.0.1:9400"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-sha256",
+      "name": "RSA-SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "RSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-sha1",
+      "name": "RSA-SHA1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "classically-weak"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "RSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "symmetric"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "SHA-2"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "classically-weak"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "SHA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha256withrsaencryption",
+      "name": "sha256WithRSAEncryption",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "RSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:status",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqscan:family",
+          "value": "RSA"
+        },
+        {
+          "name": "pqscan:cnsa2",
+          "value": "false"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/1e14554216661dc0",
+      "name": "CN=idp.example.test",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=idp.example.test",
+          "issuerName": "CN=idp.example.test",
+          "notValidBefore": "2025-01-01T00:00:00+00:00",
+          "notValidAfter": "2035-01-01T00:00:00+00:00",
+          "signatureAlgorithmRef": "crypto/algorithm/sha256withrsaencryption",
+          "subjectPublicKeyRef": "crypto/algorithm/rsa-2048",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:position",
+          "value": "metadata"
+        },
+        {
+          "name": "pqscan:sha256",
+          "value": "1e14554216661dc03ad60a4945f09e6609f1dafb962b909390b78fae8c1f0388"
+        },
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/saml-entity/tests-fixtures-saml-idp-legacy.xml-https-idp.example.test-saml",
+      "name": "SAML entity https://idp.example.test/saml",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "saml-entity"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqscan:occurrence",
+          "value": "tests/fixtures/saml-idp-legacy.xml#https://idp.example.test/saml"
+        },
+        {
+          "name": "pqscan:roles",
+          "value": "IdP"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "target",
+      "dependsOn": [
+        "crypto/algorithm/ec-secp256r1",
+        "crypto/algorithm/ecdsa-with-sha256",
+        "crypto/algorithm/es256",
+        "crypto/algorithm/ml-dsa-44",
+        "crypto/algorithm/ml-dsa-65",
+        "crypto/algorithm/ml-dsa-87",
+        "crypto/algorithm/rs256",
+        "crypto/algorithm/rsa-2048",
+        "crypto/algorithm/rsa-sha1",
+        "crypto/algorithm/rsa-sha256",
+        "crypto/algorithm/secp256r1",
+        "crypto/algorithm/sha-1",
+        "crypto/algorithm/sha-256",
+        "crypto/algorithm/sha256withrsaencryption",
+        "crypto/algorithm/x25519",
+        "crypto/algorithm/x25519mlkem768",
+        "crypto/certificate/0d0d134c126cb3e1",
+        "crypto/certificate/1e14554216661dc0",
+        "crypto/certificate/e1e644109ec66a54",
+        "crypto/oidc-provider/http-127.0.0.1-9400",
+        "crypto/protocol/tls-1.2@127.0.0.1-8444",
+        "crypto/protocol/tls-1.3@127.0.0.1-8443",
+        "crypto/protocol/tls-1.3@127.0.0.1-8444",
+        "crypto/saml-entity/tests-fixtures-saml-idp-legacy.xml-https-idp.example.test-saml"
+      ]
+    },
+    {
+      "ref": "crypto/oidc-provider/http-127.0.0.1-9400",
+      "dependsOn": [
+        "crypto/algorithm/es256",
+        "crypto/algorithm/ml-dsa-44",
+        "crypto/algorithm/ml-dsa-65",
+        "crypto/algorithm/ml-dsa-87",
+        "crypto/algorithm/rs256"
+      ]
+    },
+    {
+      "ref": "crypto/saml-entity/tests-fixtures-saml-idp-legacy.xml-https-idp.example.test-saml",
+      "dependsOn": [
+        "crypto/algorithm/rsa-sha1",
+        "crypto/algorithm/rsa-sha256",
+        "crypto/algorithm/sha-1",
+        "crypto/algorithm/sha-256",
+        "crypto/certificate/1e14554216661dc0"
+      ]
+    }
+  ]
+}

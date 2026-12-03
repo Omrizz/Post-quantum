@@ -1,0 +1,180 @@
+# pqscan policy rules. One check per requirement, each mapped to its source.
+#
+# severity: a single level, or a per-profile map ({baseline: low, cnsa2: high}).
+# profiles: which profiles evaluate the rule (default: all).
+#   baseline - commercial / civilian federal supply chain (EO 14412, OMB M-26-15, NIST IR 8547).
+#              Hybrid PQ key exchange counts as PQ.
+#   cnsa2    - National Security Systems flow-down (CNSA 2.0 / CNSSP 15): ML-KEM-1024, ML-DSA-87.
+#
+# Clause references follow the opportunity brief and MUST be re-verified against
+# primary documents before findings are used in an attestation. pqscan "maps
+# findings to" these requirements; it does not certify compliance.
+
+version: 1
+rules:
+  # ---------------------------------------------------------------- TLS
+  - id: PQS-TLS-001
+    title: TLS 1.3 is supported
+    check: tls13_supported
+    severity: high
+    refs: ["NSA CSA PP-26-4956 Action 2 (TLS 1.3 with PQ settings)", "OMB M-26-15 (TLS 1.3)"]
+    remediation: Enable TLS 1.3 on the server / load balancer; PQ key exchange only exists in TLS 1.3.
+
+  - id: PQS-TLS-002
+    title: TLS 1.0 / 1.1 are disabled
+    check: legacy_tls_disabled
+    severity: high
+    refs: ["NSA CSA PP-26-4956 Action 2", "RFC 8996 (deprecates TLS 1.0/1.1)"]
+    remediation: Remove TLSv1 and TLSv1.1 from the enabled protocol list.
+
+  - id: PQS-TLS-003
+    title: TLS 1.2 is disabled
+    check: tls12_disabled
+    severity: {baseline: low, cnsa2: medium}
+    refs: ["NSA CSA PP-26-4956 Action 2 (move off TLS 1.2)", "NSA CSA PP-26-4956 Action 5 (exclusively use approved profile)"]
+    remediation: Once clients are confirmed TLS 1.3-capable, disable TLS 1.2 (it cannot carry PQ key exchange).
+
+  - id: PQS-TLS-004
+    title: Post-quantum (hybrid or pure ML-KEM) key exchange is negotiable
+    check: pq_key_exchange
+    severity: high
+    refs: ["EO 14412 (PQC key establishment by 2030-12-31)", "OMB M-26-15", "NSA CSA PP-26-4956 Action 2 / RFC 10024 (hybrid)", "FIPS 203"]
+    remediation: Enable X25519MLKEM768 (OpenSSL >= 3.5, BoringSSL, Go >= 1.24, NGINX/Envoy builds on those) ahead of classical groups.
+
+  - id: PQS-TLS-005
+    title: CNSA 2.0 key establishment (ML-KEM-1024) is negotiable
+    check: cnsa2_key_exchange
+    severity: high
+    profiles: [cnsa2]
+    refs: ["CNSA 2.0 (ML-KEM-1024)", "CNSSP 15 (new NSS acquisitions from 2027-01-01)", "FIPS 203"]
+    remediation: Offer SecP384r1MLKEM1024 or MLKEM1024.
+
+  - id: PQS-TLS-006
+    title: Server prefers PQ key exchange when the client offers both
+    check: pq_preferred
+    severity: medium
+    refs: ["NSA CSA PP-26-4956 Action 5 (configure to use the approved profile)"]
+    remediation: Order PQ/hybrid groups first in the server's group preference list.
+
+  - id: PQS-CERT-001
+    title: Certificate chain has no classically weak algorithms (SHA-1, RSA < 2048)
+    check: cert_classically_weak
+    severity: high
+    refs: ["NIST SP 800-131A", "NIST IR 8547"]
+    remediation: Reissue with RSA >= 2048 / ECDSA P-256+ and SHA-256+ signatures.
+
+  - id: PQS-CERT-002
+    title: Certificate keys and signatures are post-quantum
+    check: cert_quantum_vulnerable
+    severity: {baseline: low, cnsa2: medium}
+    refs: ["NSA CSA PP-26-4956 Actions 3-4 (PQ CAs, reissue certificates)", "RFC 9881 (ML-DSA in X.509)", "EO 14412 (PQC signatures by 2031-12-31)"]
+    remediation: Plan reissue from a PQ (ML-DSA) or composite CA. Public WebPKI PQ certificates are not yet broadly available; track as a roadmap item.
+
+  - id: PQS-CERT-003
+    title: No quantum-vulnerable certificate is valid beyond 2030-12-31
+    check: cert_beyond_2030
+    severity: medium
+    refs: ["NIST IR 8547 (RSA/ECC deprecated after 2030, disallowed after 2035)", "CNSSP 15 (2030-12-31 phase-out)"]
+    remediation: Shorten validity or reissue with PQ algorithms before 2031.
+
+  # ---------------------------------------------------------------- OIDC / JWT
+  - id: PQS-OIDC-001
+    title: No unsigned or classically weak JOSE algorithms advertised
+    check: jose_weak_algs
+    severity: critical
+    refs: ["RFC 8725 (JWT BCP)", "OpenID Connect Discovery 1.0"]
+    remediation: Remove "none" and weak algorithms from *_alg_values_supported.
+
+  - id: PQS-OIDC-002
+    title: JWKS does not publish symmetric or weak keys
+    check: jwks_weak_keys
+    severity: critical
+    refs: ["RFC 7517", "NIST SP 800-131A"]
+    remediation: Never publish oct keys; rotate RSA keys below 2048 bits.
+
+  - id: PQS-OIDC-003
+    title: IdP advertises ML-DSA ID-token signing (RFC 9964)
+    check: oidc_pq_signing
+    severity: {baseline: medium, cnsa2: high}
+    refs: ["RFC 9964 (ML-DSA for JOSE/COSE)", "EO 14412 (PQC signatures by 2031-12-31)", "NIST IR 8587 (identity protocols)"]
+    remediation: Enable ML-DSA token signing (e.g. authentik >= 2026.11) and list it in id_token_signing_alg_values_supported.
+
+  - id: PQS-OIDC-004
+    title: JWKS publishes an ML-DSA (kty AKP) verification key
+    check: jwks_pq_key
+    severity: {baseline: medium, cnsa2: high}
+    refs: ["RFC 9964 (AKP key type)", "NSA CSA PP-26-4956 Action 4 (re-sign)"]
+    remediation: Publish the ML-DSA public key alongside classical keys so relying parties can pre-fetch it before cut-over.
+
+  - id: PQS-OIDC-005
+    title: CNSA 2.0 signature (ML-DSA-87) advertised and published
+    check: oidc_cnsa2_signing
+    severity: high
+    profiles: [cnsa2]
+    refs: ["CNSA 2.0 (ML-DSA-87)", "FIPS 204"]
+    remediation: Add an ML-DSA-87 signing key.
+
+  - id: PQS-OIDC-006
+    title: ML-DSA ID tokens fit common transport limits
+    check: jwt_size_headroom
+    severity: low
+    refs: ["NIST IR 8587 (token size, gateways)", "FIPS 204 Table 2 (signature sizes)"]
+    remediation: Do not store raw ID tokens in cookies; use server-side sessions or chunked cookies; raise proxy header limits.
+
+  # ---------------------------------------------------------------- SAML
+  - id: PQS-SAML-001
+    title: No SHA-1 / weak XML signature algorithms
+    check: saml_weak_algs
+    severity: high
+    refs: ["NIST SP 800-131A", "SAML V2.0 Metadata Profile for Algorithm Support"]
+    remediation: Sign with RSA-SHA256 or stronger now; remove SHA-1 from signing/digest methods.
+
+  - id: PQS-SAML-002
+    title: SAML signing uses a post-quantum algorithm
+    check: saml_pq_signing
+    severity: {baseline: low, cnsa2: medium}
+    refs: ["EO 14412 (PQC signatures by 2031-12-31)", "NIST IR 8587 (SAML may lag)", "draft ML-DSA XML Signature URIs (individual draft)"]
+    remediation: Track IdP vendor roadmap; SAML PQ URIs are not standardised yet. Consider migrating critical SSO to OIDC with RFC 9964.
+
+  - id: PQS-SAML-003
+    title: SAML metadata declares supported signing algorithms
+    check: saml_alg_declared
+    severity: info
+    refs: ["SAML V2.0 Metadata Profile for Algorithm Support (alg:SigningMethod)"]
+    remediation: Publish md:Extensions/alg:SigningMethod so partners can negotiate algorithms (crypto agility).
+
+  - id: PQS-SAML-004
+    title: ML-DSA-signed HTTP-Redirect AuthnRequests fit URL limits
+    check: saml_redirect_size
+    severity: medium
+    refs: ["SAML 2.0 Bindings §3.4.4.1", "FIPS 204 Table 2"]
+    remediation: Prefer HTTP-POST binding for signed requests; ML-DSA signatures make Redirect URLs several KB long.
+
+  - id: PQS-SAML-005
+    title: SAML signing certificates are classically sound and expire by 2030-12-31
+    check: saml_certs
+    severity: medium
+    refs: ["NIST IR 8547", "NIST SP 800-131A"]
+    remediation: Rotate signing certificates; avoid long-lived RSA/ECC signing certs past 2030.
+
+  # ---------------------------------------------------------------- Relying parties
+  - id: PQS-RP-001
+    title: Relying party accepts ML-DSA-signed tokens
+    check: rp_accepts_mldsa
+    severity: {baseline: medium, cnsa2: high}
+    refs: ["RFC 9964", "NSA CSA PP-26-4956 Action 5 (vendor updates)", "NIST IR 8587"]
+    remediation: Upgrade the JOSE library / gateway to one that verifies AKP/ML-DSA keys (and add the algs to the allow-list).
+
+  - id: PQS-RP-002
+    title: Relying-party path has header headroom for ML-DSA-87 tokens
+    check: rp_header_headroom
+    severity: high
+    refs: ["NIST IR 8587 (token size, gateways)", "FIPS 204 Table 2"]
+    remediation: Raise header limits on every hop (CDN, WAF, LB, ingress, app server) to at least 16 KiB.
+
+  - id: PQS-RP-003
+    title: Relying party fails closed (no 5xx / dropped connections) on unknown algorithms
+    check: rp_fails_closed
+    severity: high
+    refs: ["RFC 8725 §3.1 (algorithm verification)"]
+    remediation: Handle unsupported alg/kty as an authentication failure (401), not an exception.

@@ -1,0 +1,65 @@
+name: pqscan - PQC readiness for identity and TLS
+description: Scan TLS endpoints, OIDC/JWKS, SAML metadata and relying parties for post-quantum readiness; emit a CBOM and evidence pack; gate the build on policy.
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  config:
+    description: Path to pqscan.yml
+    default: pqscan.yml
+  profile:
+    description: baseline | cnsa2 (overrides config)
+    default: ""
+  fail-on:
+    description: info | low | medium | high | critical | never (overrides config)
+    default: ""
+  out:
+    description: Evidence pack directory
+    default: pqscan-evidence
+  upload-evidence:
+    description: Upload the evidence pack as a workflow artifact
+    default: "true"
+  python-version:
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: 0 = gate passed, 2 = gate failed, 1 = tool error
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install pqscan
+      shell: bash
+      run: pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        IN_CONFIG: ${{ inputs.config }}
+        IN_PROFILE: ${{ inputs.profile }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_OUT: ${{ inputs.out }}
+      run: |
+        set +e
+        args=(scan --config "$IN_CONFIG" --out "$IN_OUT")
+        [ -n "$IN_PROFILE" ] && args+=(--profile "$IN_PROFILE")
+        [ -n "$IN_FAIL_ON" ] && args+=(--fail-on "$IN_FAIL_ON")
+        pqscan "${args[@]}"
+        echo "exit-code=$?" >> "$GITHUB_OUTPUT"
+    - name: Upload evidence pack
+      if: always() && inputs.upload-evidence == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: pqscan-evidence
+        path: ${{ inputs.out }}
+    - name: Enforce gate
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: exit "${CODE:-1}"
