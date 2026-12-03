@@ -97,7 +97,7 @@ def cmd_scan(a) -> int:
     print(f"\npqscan: {s['fail']} fail, {s['warn']} warn, {s['error']} error, {s['pass']} pass "
           f"[profile={profile}, gate={fail_on}] in {time.time() - t0:.1f}s -> "
           f"{'GATE FAILED' if failed else 'gate passed'}")
-    print(f"evidence: {out}/ (report.md, cbom.cdx.json, findings.json, junit.xml, manifest.json)")
+    print(f"evidence: {out}/ (report.html, report.md, cbom.cdx.json, findings.json, junit.xml, manifest.json)")
     return EXIT_GATE if failed else EXIT_OK
 
 

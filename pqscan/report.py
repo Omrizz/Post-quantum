@@ -147,6 +147,11 @@ def render_junit(findings: list[Finding]) -> str:
     return ET.tostring(suites, encoding="unicode", xml_declaration=True)
 
 
+def render_html(*a, **kw) -> str:
+    from .report_html import render_html as _r  # lazy: report_html imports DISCLAIMER from this module
+    return _r(*a, **kw)
+
+
 def write_evidence(out_dir: str, scan: ScanResult, findings: list[Finding], profile: str,
                    failed: bool, fail_on: str, project: str = "pqscan-target") -> dict[str, str]:
     root = Path(out_dir)
@@ -160,6 +165,7 @@ def write_evidence(out_dir: str, scan: ScanResult, findings: list[Finding], prof
         "scan.json": json.dumps(to_jsonable(scan), indent=2, default=str),
         "cbom.cdx.json": json.dumps(build_cbom(scan, project), indent=2),
         "junit.xml": render_junit(findings),
+        "report.html": render_html(scan, findings, profile, failed, fail_on, project if project != "pqscan-target" else ""),
     }
     for i, o in enumerate(scan.oidc):
         for k in ("discovery", "jwks"):
